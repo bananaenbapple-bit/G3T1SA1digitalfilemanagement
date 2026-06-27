@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital File Management — Sorting Activity</title>
+<style>
+  :root{
+    --pink:#FF36C7;
+    --header-blue:#CDE6F7;
+    --navy:#142036;
+    --good:#2D9D78;
+    --bad:#E85D5D;
+    --bg:#F4F6FA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--navy);
+    padding:24px 14px 60px;
+  }
+  h1{
+    text-align:center;
+    font-size:22px;
+    margin:0 0 4px;
+  }
+  .subtitle{
+    text-align:center;
+    font-size:14px;
+    color:#444;
+    margin:0 0 22px;
+  }
+
+  .namebar{
+    max-width:780px;
+    margin:0 auto 26px;
+    background:#fff;
+    border:2px solid var(--navy);
+    border-radius:12px;
+    padding:12px 20px;
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .namebar label{
+    font-size:13px;
+    font-weight:bold;
+    margin-right:6px;
+  }
+  .namebar input{
+    border:none;
+    border-bottom:2px solid var(--navy);
+    padding:4px 6px;
+    font-size:14px;
+    font-family:inherit;
+    width:200px;
+    background:transparent;
+  }
+  .namebar input:focus{outline:none; border-bottom:2px solid var(--pink);}
+
+  .board-area{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    max-width:1300px;
+    margin:0 auto;
+  }
+
+  .bank{
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:10px;
+    width:260px;
+    align-content:flex-start;
+  }
+  .bank-label{
+    width:100%;
+    text-align:center;
+    font-size:11px;
+    font-weight:bold;
+    text-transform:uppercase;
+    color:#666;
+    margin-bottom:-4px;
+  }
+
+  .icon-card{
+    border:2px solid #000;
+    background:#fff;
+    border-radius:6px;
+    width:115px;
+    height:78px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    cursor:grab;
+    user-select:none;
+    box-shadow:1px 2px 0 rgba(0,0,0,.15);
+    font-size:11px;
+    font-weight:bold;
+    text-align:center;
+    padding:4px;
+  }
+  .icon-card .emoji{font-size:24px;}
+  .icon-card.placed{
+    cursor:grab;
+  }
+  .icon-card.selected{
+    outline:3px solid var(--pink);
+  }
+  .icon-card.correct{border-color:var(--good); background:#eafff4;}
+  .icon-card.incorrect{border-color:var(--bad); background:#fff0f0;}
+
+  .frame{
+    border:4px solid var(--pink);
+    border-radius:10px;
+    background:#fff;
+    padding:14px;
+    width:840px;
+    max-width:100%;
+  }
+  .direction{
+    background:var(--header-blue);
+    border:2px solid var(--navy);
+    border-radius:6px;
+    padding:10px 14px;
+    text-align:center;
+    font-weight:bold;
+    color:#b30041;
+    font-size:14px;
+    margin-bottom:10px;
+  }
+  table.sortgrid{
+    width:100%;
+    border-collapse:collapse;
+    border:2px solid #000;
+  }
+  table.sortgrid th{
+    border:2px solid #000;
+    background:#fafafa;
+    font-size:13px;
+    padding:8px;
+    width:33.33%;
+  }
+  table.sortgrid td{
+    border:2px solid #000;
+    vertical-align:top;
+    height:190px;
+    padding:6px;
+  }
+  .dropzone{
+    min-height:170px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-content:flex-start;
+    justify-content:center;
+  }
+  .dropzone.dragover{
+    background:#fef3ff;
+  }
+  .tip{
+    background:var(--header-blue);
+    border:2px solid var(--navy);
+    border-radius:6px;
+    padding:8px 14px;
+    text-align:center;
+    font-size:13px;
+    font-weight:bold;
+    color:#b30041;
+    margin-top:10px;
+  }
+
+  .action-bar{
+    text-align:center;
+    margin-top:30px;
+  }
+  button.main-btn{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    padding:12px 30px;
+    cursor:pointer;
+    margin:0 6px;
+  }
+  button.main-btn.secondary{
+    background:#888;
+  }
+
+  #scoreCard{
+    background:var(--navy);
+    color:#fff;
+    border-radius:12px;
+    padding:10px 24px;
+    text-align:center;
+  }
+  #scoreCard .big{font-size:24px; font-weight:900; margin:0;}
+
+  @media (max-width: 1050px){
+    .board-area{flex-direction:column; align-items:center;}
+    .bank{flex-direction:row; flex-wrap:wrap; justify-content:center; width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="action-bar" style="margin-top:0; margin-bottom:24px; display:flex; justify-content:center; align-items:center; gap:20px; flex-wrap:wrap;">
+  <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#fff; border:2px solid var(--navy); border-radius:10px; padding:8px 16px;">
+    <div><label style="font-size:12px; font-weight:bold; margin-right:4px;">Name:</label><input type="text" id="pupilName" placeholder="Your name" style="border:none; border-bottom:2px solid var(--navy); padding:3px 4px; font-size:13px; font-family:inherit; width:140px; background:transparent;"></div>
+    <div><label style="font-size:12px; font-weight:bold; margin-right:4px;">Section:</label><input type="text" id="pupilSection" placeholder="Grade & Section" style="border:none; border-bottom:2px solid var(--navy); padding:3px 4px; font-size:13px; font-family:inherit; width:140px; background:transparent;"></div>
+  </div>
+  <button class="main-btn" id="checkBtn">Check My Answers ✅</button>
+  <div id="scoreCard" style="display:none; margin:0;">
+    <div class="big" id="scoreBig">0 / 15</div>
+  </div>
+</div>
+
+<div class="board-area">
+
+  <div class="bank">
+    <div class="bank-label">Drag from here</div>
+    <div id="bankLeft" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;"></div>
+  </div>
+
+  <div class="frame">
+    <div class="direction">Direction: Sort the icons and terms into their correct category. Drag and drop the icon into the box.</div>
+    <table class="sortgrid">
+      <tr>
+        <th>Types of Computer</th>
+        <th>Computer Peripherals</th>
+        <th>Internet Terms</th>
+      </tr>
+      <tr>
+        <td><div class="dropzone" data-cat="typeofcomputer" id="zone-typeofcomputer"></div></td>
+        <td><div class="dropzone" data-cat="peripherals" id="zone-peripherals"></div></td>
+        <td><div class="dropzone" data-cat="internet" id="zone-internet"></div></td>
+      </tr>
+      <tr>
+        <th>Desktop Icons</th>
+        <th>Google Drive</th>
+        <th>Local Disk</th>
+      </tr>
+      <tr>
+        <td><div class="dropzone" data-cat="desktopicons" id="zone-desktopicons"></div></td>
+        <td><div class="dropzone" data-cat="googledrive" id="zone-googledrive"></div></td>
+        <td><div class="dropzone" data-cat="localdisk" id="zone-localdisk"></div></td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const ITEMS = [
+  {id:'desktopcomputer', icon:'🖥️', label:'DESKTOP COMPUTER', cat:'typeofcomputer'},
+  {id:'laptop', icon:'💻', label:'LAPTOP', cat:'typeofcomputer'},
+  {id:'tablet', icon:'📱', label:'TABLET', cat:'typeofcomputer'},
+  {id:'smartphone', icon:'📲', label:'SMARTPHONE', cat:'typeofcomputer'},
+
+  {id:'printer', icon:'🖨️', label:'PRINTER', cat:'peripherals'},
+  {id:'keyboard', icon:'⌨️', label:'KEYBOARD', cat:'peripherals'},
+  {id:'mouse', icon:'🖱️', label:'MOUSE', cat:'peripherals'},
+
+  {id:'download', icon:'⬇️', label:'DOWNLOAD', cat:'internet'},
+  {id:'upload', icon:'⬆️', label:'UPLOAD', cat:'internet'},
+  {id:'wifi', icon:'📶', label:'WI-FI', cat:'internet'},
+
+  {id:'recyclebin', icon:'🗑️', label:'RECYCLE BIN', cat:'desktopicons'},
+  {id:'browsers', icon:'🌐', label:'BROWSERS', cat:'desktopicons'},
+
+  {id:'googledocs', icon:'📄', label:'GOOGLE DOCS', cat:'googledrive'},
+  {id:'videofiles', icon:'🎬', label:'VIDEO FILES', cat:'googledrive'},
+
+  {id:'mycomputer', icon:'🖳', label:'THIS PC', cat:'localdisk'},
+];
+
+// shuffle
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const shuffled = shuffle(ITEMS);
+const bankLeft = document.getElementById('bankLeft');
+
+shuffled.forEach((item) => {
+  const card = document.createElement('div');
+  card.className = 'icon-card';
+  card.draggable = true;
+  card.id = 'card-' + item.id;
+  card.dataset.cat = item.cat;
+  card.innerHTML = `<span class="emoji">${item.icon}</span><span>${item.label}</span>`;
+  bankLeft.appendChild(card);
+});
+
+let selectedCard = null;
+
+function attachCardEvents(card){
+  card.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('text/plain', card.id);
+  });
+  card.addEventListener('click', () => {
+    if(selectedCard) selectedCard.classList.remove('selected');
+    if(selectedCard === card){ selectedCard = null; return; }
+    selectedCard = card;
+    card.classList.add('selected');
+  });
+}
+document.querySelectorAll('.icon-card').forEach(attachCardEvents);
+
+document.querySelectorAll('.dropzone').forEach(zone => {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const id = e.dataTransfer.getData('text/plain');
+    const card = document.getElementById(id);
+    if(card){ zone.appendChild(card); card.classList.add('placed'); }
+    updateCheckState();
+  });
+  zone.addEventListener('click', () => {
+    if(selectedCard){
+      zone.appendChild(selectedCard);
+      selectedCard.classList.remove('selected');
+      selectedCard.classList.add('placed');
+      selectedCard = null;
+      updateCheckState();
+    }
+  });
+});
+
+function updateCheckState(){
+  const placedCount = document.querySelectorAll('.dropzone .icon-card').length;
+  document.getElementById('checkBtn').disabled = placedCount !== ITEMS.length;
+}
+updateCheckState();
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  let score = 0;
+  document.querySelectorAll('.dropzone').forEach(zone => {
+    const zoneCat = zone.dataset.cat;
+    zone.querySelectorAll('.icon-card').forEach(card => {
+      card.classList.remove('correct','incorrect');
+      if(card.dataset.cat === zoneCat){
+        card.classList.add('correct');
+        score++;
+      } else {
+        card.classList.add('incorrect');
+      }
+    });
+  });
+
+  const total = ITEMS.length;
+
+  document.getElementById('scoreBig').textContent = `${score} / ${total}`;
+  document.getElementById('scoreCard').style.display = 'block';
+
+  // Lock the activity — no more changes allowed once scored
+  document.getElementById('checkBtn').disabled = true;
+  document.getElementById('checkBtn').textContent = 'Scored ✅';
+  document.getElementById('pupilName').disabled = true;
+  document.getElementById('pupilSection').disabled = true;
+  document.querySelectorAll('.icon-card').forEach(c => {
+    c.draggable = false;
+    c.style.cursor = 'default';
+  });
+  document.querySelectorAll('.dropzone').forEach(z => {
+    z.style.pointerEvents = 'none';
+  });
+});
+</script>
+
+</body>
+</html>
