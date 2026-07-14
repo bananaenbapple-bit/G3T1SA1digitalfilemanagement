@@ -277,8 +277,8 @@ const ITEMS = [
   {id:'recyclebin', icon:'🗑️', label:'RECYCLE BIN', cat:'desktopicons'},
   {id:'browsers', icon:'🌐', label:'BROWSERS', cat:'desktopicons'},
 
-  {id:'googledocs', icon:'📄', label:'GOOGLE DOCS', cat:'googledrive'},
-  {id:'videofiles', icon:'🎬', label:'VIDEO FILES', cat:'googledrive'},
+  {id:'googledocs', icon:'📄', label:'GOOGLE DOCS', cat:'googledrive', altCat:'localdisk'},
+  {id:'videofiles', icon:'🎬', label:'VIDEO FILES', cat:'googledrive', altCat:'localdisk'},
 
   {id:'mycomputer', icon:'🖳', label:'THIS PC', cat:'localdisk'},
 ];
@@ -355,7 +355,9 @@ document.getElementById('checkBtn').addEventListener('click', () => {
     const zoneCat = zone.dataset.cat;
     zone.querySelectorAll('.icon-card').forEach(card => {
       card.classList.remove('correct','incorrect');
-      if(card.dataset.cat === zoneCat){
+      const itemData = ITEMS.find(i => 'card-' + i.id === card.id);
+      const isCorrect = card.dataset.cat === zoneCat || (itemData && itemData.altCat === zoneCat);
+      if(isCorrect){
         card.classList.add('correct');
         score++;
       } else {
